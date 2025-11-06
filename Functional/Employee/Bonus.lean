@@ -137,8 +137,7 @@ def bonusDistribution (dept : Department) : Float :=
 
 /-- Calculate the share of the total bonus allocated to each department. -/
 def departmentBonusShare (report : YearlyReport) : Float :=
-  let companyProfit := report.totalProfit
-  let allDepsBonus := companyProfit * 0.1  -- 10% of profit for bonuses
+  let allDepsBonus := report.totalProfit * 0.1  -- 10% of profit for bonuses
   let numDepartments := report.company.departments.length.toFloat
   allDepsBonus / numDepartments
 

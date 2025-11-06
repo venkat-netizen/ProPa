@@ -21,13 +21,12 @@
   The values of an inductive type are called "constructors".
 -/
 
-/-- The different kinds of engineering units a company can have -/
+/- The different kinds of engineering units a company can have -/
 inductive EngineeringUnit where
 | Backend
 | Frontend
 | DevOps
 deriving Repr, BEq
-
 
 /-
   New concept: #check
@@ -55,18 +54,28 @@ deriving Repr, BEq
 
 
 
-/-- The different kinds of sales units a company can have -/
+/- The different kinds of sales units a company can have -/
 inductive SalesUnit where
 | Internal
 | External
 deriving Repr, BEq
 
 
-/-- A department belongs to one of three areas: engineering, sales, or marketing --/
+/- A department belongs to one of three areas: engineering, sales, or marketing --/
 inductive Department where
 | Engineering (unit : EngineeringUnit)
 | Sales (unit : SalesUnit)
 | Marketing
+deriving Repr, BEq
+
+/- The different levels of seniority an employee can have -/
+inductive SeniorityLevel where
+| Junior
+| Senior
+| Lead
+| Manager
+| Director
+| Board
 deriving Repr, BEq
 
 
@@ -90,14 +99,15 @@ deriving Repr, BEq
 
 
 
-inductive SeniorityLevel where
-| Junior
-| Senior
-| Lead
-| Manager
-| Director
-| Board
-deriving Repr, BEq
+/-
+  New concept: structures
+
+  Structures in Lean allow us to group related data together into a single type.
+  They are similar to records or structs in other programming languages. Each field
+  in a structure has a name and a type. Unlike classes in object-oriented languages
+  like Java, a structure does not define methods.
+  We will see how to construct structure instances and read fields shortly.
+-/
 
 structure Employee where
   id : Nat
@@ -158,7 +168,7 @@ namespace Examples
    we close the current namespace. -/
 open Department EngineeringUnit SalesUnit SeniorityLevel
 
-/-- Define the company's departments -/
+/- Define the company's departments -/
 def departments : List Department := [
   Engineering Backend,
   Marketing,
@@ -168,6 +178,8 @@ def departments : List Department := [
 ]
 
 /- Every structure has an implicit constructor `mk` that we can use create instances. -/
+
+/- alice: 1 Alice, $80,000, Engineering Backend, Senior, 5 years tenure -/
 def alice := Employee.mk
   1
   "Alice"
@@ -178,10 +190,14 @@ def alice := Employee.mk
 
 /- Alternative syntax using ⟨...⟩ (typed '\<' and '\>') when the target structure is clear from the context.
    Note that we have to annotate the type of `bob` here to avoid ambiguity. -/
+
+/- bob: 2 Bob, $60,000, Sales Internal, Junior, 2 years tenure -/
 def bob : Employee := ⟨ 2, "Bob", 60000, (Sales Internal), Junior, 2 ⟩
 
 /- But for complex structures, it's often clearer to use record syntax {x := v,...}.
    This allows us to specify the fields in any order and documents what each field means. -/
+
+/- carol: 3 Carol, $90,000, Engineering Frontend, Lead, 7 years tenure -/
 def carol : Employee := {
   id := 3
   name := "Carol"
@@ -190,6 +206,7 @@ def carol : Employee := {
   seniority := Lead
   tenure := 7
 }
+/- david: 4 David, $130,000, Marketing, Director, 3 years tenure -/
 def david : Employee := {
   id := 4
   name := "David"
@@ -198,6 +215,7 @@ def david : Employee := {
   dept := Marketing
   salary := 130000
 }
+/- eve: 5 Eve, $85,000, Sales Internal, Manager, 6 years tenure -/
 def eve : Employee := {
   id := 5
   name := "Eve"
@@ -217,13 +235,13 @@ def eve : Employee := {
 #eval alice.name
 #eval Employee.name bob
 
-/-- The employees of our example company. -/
+/- The employees of our example company. -/
 def employees : List Employee := [alice, bob, carol, david, eve]
 
-/-- The example company. -/
+/- The example company. -/
 def company : Company := ⟨employees, departments⟩
 
-/-- The performance of each department. -/
+/- The performance of each department. -/
 def performances : List DepartmentPerformance := [
     ⟨departments[0], true⟩,
     ⟨departments[1], true⟩,
@@ -232,7 +250,7 @@ def performances : List DepartmentPerformance := [
     ⟨departments[4], false⟩
   ]
 
-/-- The sales made by employees. -/
+/- The sales made by employees. -/
 def sales : List Sale := [
   ⟨1, bob.id, 50000, "2024-01-15"⟩,  -- Bob's sale
   ⟨2, eve.id, 75000, "2024-02-20"⟩,  -- Eve's sale
@@ -243,7 +261,7 @@ def sales : List Sale := [
   ⟨7, eve.id, 60000, "2024-07-22"⟩   -- Eve's third sale
 ]
 
-/-- The yearly report for 2024. -/
+/- The yearly report for 2024. -/
 def report : YearlyReport := ⟨2024, company, 1000000, performances, sales⟩
 
 end Examples

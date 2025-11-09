@@ -210,12 +210,12 @@ def evenGreaterThanTen₂ (l : List Int) : Int :=
 Calculate a single number by summing the squares of only the odd numbers.
 -/
 
-def sumOfSqaureOfOdd (l : List Int) : Int :=
+def sumOfSquareOfOdd (l : List Int) : Int :=
   l |> List.filter (fun x => x % 2 == 1)
     |> List.map (fun x => x * x)
     |> List.sum
 
-#assert (sumOfSqaureOfOdd []) == 0
-#assert (sumOfSqaureOfOdd [1, 2, 3, 4, 5]) == 35
-#assert (sumOfSqaureOfOdd [1, 3, 5]) == 35
-#assert (sumOfSqaureOfOdd [2, 4, 6]) == 0
+#assert (sumOfSquareOfOdd []) == 0
+#assert (sumOfSquareOfOdd [1, 2, 3, 4, 5]) == 35
+#assert (sumOfSquareOfOdd [1, 3, 5]) == 35
+#assert (sumOfSquareOfOdd [2, 4, 6]) == 0

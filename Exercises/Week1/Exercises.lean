@@ -252,7 +252,7 @@ whitespaces ' ' are added according to the tab width.
 
 
 /-
-Define a function named `new` for `Editor`. It should take a `tabWidth` and return an editor with
+Define a constructor named `new` for `Editor`. It should take a `tabWidth` and return an editor with
 that tab width and empty content.
 -/
 
@@ -261,10 +261,10 @@ that tab width and empty content.
 
 /-
 Update the editor's content according to the input:
-- `Character` appends the single character.
+- `Character` prepends the single character.
 - `Backspace` removes the last character if one exists.
-- `Newline` appends the character `\n`.
-- `Tab` appends as many whitespaces ' ' as the editor's `tabWidth`.
+- `Newline` prepends the character `\n`.
+- `Tab` prepends as many whitespaces ' ' as the editor's `tabWidth`.
   To implement `Tab`, use `List.replicate` and list concatenation.
 
 Store the updated content in a variable, then return the editor with the new content.
@@ -273,10 +273,10 @@ def Editor.update (editor: Editor) (input: Input) : Editor :=
   sorry
 
 #assert (Editor.update { content := [], tabWidth := 2 } (Input.Character 'a')).content == ['a']
-#assert (Editor.update { content := ['b', 'a'], tabWidth := 2 } Input.Backspace).content == ['b']
-#assert (Editor.update { content := ['a'], tabWidth := 2 } Input.Newline).content == ['a', '\n']
-#assert (Editor.update { content := ['a'], tabWidth := 2 } Input.Tab).content == ['a',' ', ' ']
-#assert (Editor.update { content := ['a'], tabWidth := 4 } Input.Tab).content == ['a', ' ', ' ', ' ', ' ']
+#assert (Editor.update { content := ['b', 'a'], tabWidth := 2 } Input.Backspace).content == ['a']
+#assert (Editor.update { content := ['a'], tabWidth := 2 } Input.Newline).content == ['\n', 'a']
+#assert (Editor.update { content := ['a'], tabWidth := 2 } Input.Tab).content == [' ', ' ', 'a']
+#assert (Editor.update { content := ['a'], tabWidth := 4 } Input.Tab).content == [' ', ' ', ' ', ' ', 'a']
 
 end ExTextEditor
 

@@ -252,7 +252,7 @@ whitespaces ' ' are added according to the tab width.
 
 
 /-
-Define a constructor named `new` for `Editor`. It should take a `tabWidth` and return an editor with
+Define a function named `new` for `Editor`. It should take a `tabWidth` and return an editor with
 that tab width and empty content.
 -/
 
@@ -273,10 +273,10 @@ def Editor.update (editor: Editor) (input: Input) : Editor :=
   sorry
 
 #assert (Editor.update { content := [], tabWidth := 2 } (Input.Character 'a')).content == ['a']
-#assert (Editor.update { content := ['b', 'a'], tabWidth := 2 } Input.Backspace).content == ['a']
-#assert (Editor.update { content := ['a'], tabWidth := 2 } Input.Newline).content == ['\n', 'a']
-#assert (Editor.update { content := ['a'], tabWidth := 2 } Input.Tab).content == [' ', ' ', 'a']
-#assert (Editor.update { content := ['a'], tabWidth := 4 } Input.Tab).content == [' ', ' ', ' ', ' ', 'a']
+#assert (Editor.update { content := ['b', 'a'], tabWidth := 2 } Input.Backspace).content == ['b']
+#assert (Editor.update { content := ['a'], tabWidth := 2 } Input.Newline).content == ['a', '\n']
+#assert (Editor.update { content := ['a'], tabWidth := 2 } Input.Tab).content == ['a',' ', ' ']
+#assert (Editor.update { content := ['a'], tabWidth := 4 } Input.Tab).content == ['a', ' ', ' ', ' ', ' ']
 
 end ExTextEditor
 

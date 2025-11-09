@@ -252,7 +252,7 @@ whitespaces ' ' are added according to the tab width.
 
 
 /-
-Define a constructor named `new` for `Editor`. It should take a `tabWidth` and return an editor with
+Define a function named `new` for `Editor`. It should take a `tabWidth` and return an editor with
 that tab width and empty content.
 -/
 

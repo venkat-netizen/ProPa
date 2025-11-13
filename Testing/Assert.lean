@@ -1,5 +1,4 @@
 -- Modified version of https://github.com/pnwamk/lean4-assert-command
-
 import Lean.Elab.Command
 
 open Lean
@@ -31,17 +30,29 @@ private def beqAndRepr {α} [BEq α] [Repr α] (actual expected : α) : (Bool ×
 private unsafe def elabAssertAux (tk actual expected : Syntax) : CommandElabM Unit := do
   let elabComp (actual expected : Syntax) (rNm : Name) : CommandElabM (Bool × String × String) := runTermElabM fun _ => do
     let env ← getEnv
+
+    -- 1. Elaborate the LHS (actual) first, with no expected type
     let a ← Term.elabTerm actual none
-    let e ← Term.elabTerm expected none
+
+    -- 2. Synthesize its metavariables and infer its type
     Term.synthesizeSyntheticMVarsNoPostponing
     let lhsType ← inferType a
-    let r ← do
-      let e ← withRef expected (do ensureHasType (some lhsType) e)
-      -- TODO use trySynthInstance for BEq and Repr constraint for lhsType so beqAndRepr does not appear in error messages
-      mkAppM ``beqAndRepr #[a, e]
+
+    -- 3. Elaborate the RHS (expected), passing the LHS type as the *expected* type
+    let e ← Term.elabTerm expected (some lhsType)
+
+    -- 4. Synthesize any remaining metavariables (e.g., from the RHS)
+    Term.synthesizeSyntheticMVarsNoPostponing
+
+    -- 5. This check is still good practice to ensure full unification
+    let e ← withRef expected (do ensureHasType (some lhsType) e)
+
+    -- TODO use trySynthInstance for BEq and Repr constraint for lhsType so beqAndRepr does not appear in error messages
+    let r ← mkAppM ``beqAndRepr #[a, e]
     try addAndCompile r rNm; evalConst (Bool × String × String) rNm finally setEnv env
+
   let (res, aStr, eStr) ← elabComp actual expected `_assertion
-  if res 
+  if res
   then logInfoAt tk ("✅ " ++ aStr ++ " == " ++ eStr : String)
   else do
     logErrorAt tk ("❌ " ++ aStr ++ " ≠ " ++ eStr : String)

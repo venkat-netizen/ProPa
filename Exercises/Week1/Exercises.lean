@@ -262,7 +262,7 @@ that tab width and empty content.
 /-
 Update the editor's content according to the input:
 - `Character` prepends the single character.
-- `Backspace` removes the last character if one exists.
+- `Backspace` removes the last character entered if one exists (not the list's last element).
 - `Newline` prepends the character `\n`.
 - `Tab` prepends as many whitespaces ' ' as the editor's `tabWidth`.
   To implement `Tab`, use `List.replicate` and list concatenation.

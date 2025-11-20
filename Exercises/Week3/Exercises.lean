@@ -56,10 +56,10 @@ def doubleSummation (f : Nat → Nat) (m : Nat) : Nat :=
 ### Exercise 3
 Define four functions `max`, `min`, `all` and `any` via `foldl`.
 -/
-def max (l : List Nat) : Nat :=
+def max? (l : List Nat) : Option Nat :=
   sorry
 
-def min (l : List Nat) : Nat :=
+def min? (l : List Nat) : Option Nat :=
   sorry
 
 def all (p : Nat → Bool) (l : List Nat) : Bool :=
@@ -68,12 +68,14 @@ def all (p : Nat → Bool) (l : List Nat) : Bool :=
 def any (p : Nat → Bool) (l : List Nat) : Bool :=
   sorry
 
-#assert (max [1, 5, 2, 8, 3]) == 8
-#assert (max [0, 0, 4, 0]) == 4
-#assert (max []) == 0
-#assert (min [10, 20, 30]) == 0
-#assert (min [5, 0, 10]) == 0
-#assert (min []) == 0
+#assert (max? [1, 5, 2, 8, 3]) == some 8
+#assert (max? [0, 0, 4, 0]) == some 4
+#assert (max? [42]) == some 42
+#assert (max? []) == none
+#assert (min? [10, 20, 30]) == some 10
+#assert (min? [5, 0, 10]) == some 0
+#assert (min? [42]) == some 42
+#assert (min? []) == none
 #assert (all (fun x => x < 10) [1, 2, 5, 9]) == true
 #assert (all (fun x => x % 2 == 0) [2, 4, 5, 8]) == false
 #assert (all (fun x => x > 100) []) == true

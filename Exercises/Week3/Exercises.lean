@@ -1,4 +1,5 @@
 import Testing
+import Functional.HigherOrderFunctions
 
 section BasicExercises
 variable {α β : Type}
@@ -54,7 +55,7 @@ def doubleSummation (f : Nat → Nat) (m : Nat) : Nat :=
 
 /-
 ### Exercise 3
-Define four functions `max`, `min`, `all` and `any` via `foldl`.
+Define four functions `max`, `min`, `all` and `any` via `fold`.
 -/
 def max? (l : List Nat) : Option Nat :=
   sorry
@@ -83,10 +84,29 @@ def any (p : Nat → Bool) (l : List Nat) : Bool :=
 #assert (any (fun x => x > 20) [1, 5, 10]) == false
 #assert (any (fun _ => true) []) == false
 
-
 /-
 ### Exercise 4
-Use `foldl` to implement a function `sumNested` that computes the sum of elements in a nested list.
+Implement a function `List.myFold` that combines elements of a list from left to right.
+(**The function `List.fold` introduced in the lecture combines elements from right to left.**)
+-/
+
+def List.myFold (combine : α → β → α) (init : α) (lst : List β) : α :=
+  sorry
+
+#assert ([1, 2, 3].myFold (fun acc x => x :: acc) []) == [3, 2, 1]
+#assert ([1, 2, 3].myFold (fun acc x => acc - x) 10) == 4
+#assert (["A", "B"].myFold (fun acc x => acc ++ x) "Start") == "StartAB"
+#assert ([].myFold (fun acc x => acc + x) 42) == 42
+#assert ([10, 20, 30, 40].myFold (fun acc _ => acc + 1) 0) == 4
+#assert ([1, 2, 3].myFold (fun acc x => acc + (x * x)) 0) == 14
+#assert ([true, false, true].myFold (fun acc x => acc && x) true) == false
+#assert ([3, 5, 1].myFold (fun acc x => max acc x) 0) == 5
+#assert ([2, 3, 4].myFold (fun acc x => acc * x) 1) == 24
+#assert ([2, 3, 4].myFold (fun acc coeff => acc * 10 + coeff) 0) == 234
+
+/-
+### Exercise 5
+Use `myFold` to implement a function `sumNested` that computes the sum of elements in a nested list.
 -/
 def sumNested (l : List (List Nat)) : Nat :=
   sorry
@@ -98,7 +118,7 @@ def sumNested (l : List (List Nat)) : Nat :=
 
 
 /-
-### Exercise 5
+### Exercise 6
 Define a function `ap` that applies every function in the first list to every value in the second list.
 The output lists should be concatenated in the same order of the functions.
 Example: `[f, g, h] [0, 1] -> [f 0, f 1, g 0, g 1, h 0, h 1]`
@@ -122,30 +142,9 @@ def ap (fl : List (α → Nat)) (vl : List α) : List Nat :=
 ) == [1, 0, 1, 2, 3, 2]
 
 
-/-
-### Exercise 6
-Implement a function `myFoldr` that combines elements of a list from right to left.
--/
-def myFoldr (init : β) (combine : α → β → β) (lst : List α) : β :=
-  sorry
-
-#assert (myFoldr [] (fun x acc => x :: acc) [1, 2, 3]) == [1, 2, 3]
-#assert (myFoldr 0 (fun x acc => x - acc) [8, 5, 2]) == 5
-#assert (myFoldr true (fun x acc => x && acc) [true, false, true]) == false
-#assert (myFoldr 1 Nat.pow [2, 3, 2]) == 512
-#assert (myFoldr "" String.append ["a", "b", "c"]) == "abc"
-#assert (myFoldr [] (fun x acc => if x % 2 == 0 then x :: acc else acc) [1, 2, 3, 4]) == [2, 4]
-#assert (myFoldr [] (fun x acc => (x, x * 10) :: acc) [1, 2, 3]) == [(1, 10), (2, 20), (3, 30)]
-
-
-inductive BinaryTree (α : Type) where
-| empty
-| leaf (elem : α)
-| node (left : BinaryTree α) (right : BinaryTree α)
-deriving BEq, Repr
-
 open BinaryTree
 
+deriving instance BEq for BinaryTree
 /-
 ### Exercise 7
 Implement a function `find` that returns the first element (from left to right) that satisfies a predicate `p`.

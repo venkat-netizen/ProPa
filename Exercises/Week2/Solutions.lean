@@ -171,9 +171,9 @@ inductive Tree (α : Type) where
   deriving Repr, BEq
   -- END
 
-
+-- REMOVED
 open Tree
-
+-- REMOVED
 
 -- ================================================
 -- ### Exercise 2 : size
@@ -412,7 +412,7 @@ def sub (p q : Polynomial) : Polynomial :=
 -- Return the multiplication of two polynomials
 -- ================================================
 
-
+-- REMOVED
 def mulCoe (poly : Polynomial) (coe : Int) :=
   match poly with
   | [] => []
@@ -422,7 +422,7 @@ def replicate (n : Nat) (a : α) : List α :=
   | 0 => []
   | Nat.succ n => a :: replicate n a
 def shift (poly : Polynomial) (num : Nat) : Polynomial := (replicate num 0).append poly
-
+-- REMOVED
 
 def mul (p q : Polynomial) : Polynomial :=
   -- SOLUTION
@@ -485,10 +485,10 @@ def power (p : Polynomial) (n : Nat) : Polynomial :=
 -- Return the differentiation of a polynomial.
 -- ================================================
 
-
+-- REMOVED
 def tail (l : List α) : List α :=
   match l with | [] => [] | _ :: xs => xs
-
+-- REMOVED
 
 def diff (poly : Polynomial) : Polynomial :=
   -- SOLUTION

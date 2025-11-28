@@ -12,3 +12,7 @@ import Functional.HigherOrderFunctions
 -- Lambda Calculus and Interpretation
 import Functional.LambdaCalculus
 import Functional.Interpreter
+
+-- Performance, Tail Recursion, and Accumulators
+-- import Functional.PerformanceBaseline
+-- import Functional.PerformanceAccumulators

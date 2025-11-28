@@ -64,6 +64,13 @@ instance : ToString Expression where
    directly in the function definition, without a separate `match` expression.
  -/
 
+-- def Expression.foo (e : Expression) : Nat :=
+--   match e with
+--   | ...
+
+-- def Expression.foo : Expression → Nat
+--   | ...
+
 def Expression.freeVariables : Expression → Std.HashSet String
   | .intLiteral _ => {}
   | .boolLiteral _ => {}
@@ -80,12 +87,14 @@ def Expression.freeVariables : Expression → Std.HashSet String
 
 namespace Interpreter
 
+-- Expression → Value
+
 /-
   Interpretation takes an expression and evaluates it to a value.
   Our language has three kinds of values: integers, booleans, and functions.
 -/
 inductive Value where
-| int (n : Int)
+| int (i : Int)
 | bool (b : Bool)
 | lambda (name : String) (body : Expression)
 deriving Repr, BEq, Inhabited
@@ -110,6 +119,7 @@ def Value.asBool! : Value → Bool
 def Value.asLambda! : Value → String × Expression
   | .lambda name body => (name, body)
   | v => panic! s!"Expected function value, but got {v}"
+
 def Value.asExpression : Value → Expression
   | .int n => .intLiteral n
   | .bool b => .boolLiteral b
@@ -180,7 +190,7 @@ def substitute (e : Expression) (name : String) (value : Value) : Expression :=
 -/
 partial def interp! : Expression → Value
   /- Literals evaluate to their value -/
-  | .intLiteral n => .int n
+  | .intLiteral i => .int i
   | .boolLiteral b => .bool b
 
   /- Arithmetics and comparisons evaluate the operands and apply the operator -/
@@ -188,34 +198,41 @@ partial def interp! : Expression → Value
     let v1 := interp! e1
     let v2 := interp! e2
     .int (v1.asInt! + v2.asInt!)
+
   | .multiply e1 e2 =>
     let v1 := interp! e1
     let v2 := interp! e2
     .int (v1.asInt! * v2.asInt!)
+
   | .less_than e1 e2 =>
     let v1 := interp! e1
     let v2 := interp! e2
     .bool (v1.asInt! < v2.asInt!)
 
   /- Conditionals evaluate the condition and select the branch -/
-  | .ifThenElse cond eThen eElse =>
-    let vCond := interp! cond
-    if vCond.asBool! then interp! eThen else interp! eElse
+  | .ifThenElse c t e =>
+    let vc := interp! c
+    if (vc.asBool!) then
+      interp! t
+    else
+      interp! e
 
   /- Lambdas evaluate to a value with the lambda intact. -/
   | .lambda name body => Value.lambda name body
+
   /- To apply a lambda, we first evaluate the function expression and then
      the argument expression. The function expression must indeed evaluate to
      a lambda value, so that we can use substitution to replace `name` by the
      argument value.
    -/
-  | .apply func arg =>
-    let (name, body) := interp! func |>.asLambda!
-    let v := interp! arg
-    interp! (substitute body name v)
+  | .apply funexp arg =>
+    let (name, body) := (interp! funexp).asLambda!
+    let argval := interp! arg
+    interp! (substitute body name argval)
+
   /- Variables: must be eliminated through substitution. Any left-over variable
      indicates that it was unbound. -/
-  | .var name => panic! s!"Unbound variable: {name}"
+  | .var name => panic! s!"Unbound variable {name}"
 
 #eval interp! (.ifThenElse (.less_than (.intLiteral 3) (.intLiteral 5))
                 (.add (.intLiteral 1) (.intLiteral 2))
@@ -245,33 +262,54 @@ abbrev Environment := Std.HashMap String Value
 
 /- The environment-based interpreter that evaluates expression `e` to a value or panics. -/
 partial def interpEnv! (env : Environment) : Expression → Value
-| .intLiteral n => .int n
-| .boolLiteral b => .bool b
-| .add e1 e2 =>
-  let v1 := interpEnv! env e1
-  let v2 := interpEnv! env e2
-  .int (v1.asInt! + v2.asInt!)
-| .multiply e1 e2 =>
-  let v1 := interpEnv! env e1
-  let v2 := interpEnv! env e2
-  .int (v1.asInt! * v2.asInt!)
-| .less_than e1 e2 =>
-  let v1 := interpEnv! env e1
-  let v2 := interpEnv! env e2
-  .bool (v1.asInt! < v2.asInt!)
-| .ifThenElse cond eThen eElse =>
-  let vCond := interpEnv! env cond
-  if vCond.asBool! then interpEnv! env eThen else interpEnv! env eElse
-| .lambda name body => Value.lambda name body
-| .apply func arg =>
-  let (name, body) := interpEnv! env func |>.asLambda!
-  let v := interpEnv! env arg
-  let env' := env.insert name v
-  interpEnv! env' body
-| .var name =>
-  match env.get? name with
-  | some v => v
-  | none => panic! s!"Unbound variable: {name}, env is {env.toList}"
+  /- Literals evaluate to their value -/
+  | .intLiteral i => .int i
+  | .boolLiteral b => .bool b
+
+  /- Arithmetics and comparisons evaluate the operands and apply the operator -/
+  | .add e1 e2 =>
+    let v1 := interpEnv! env e1
+    let v2 := interpEnv! env e2
+    .int (v1.asInt! + v2.asInt!)
+
+  | .multiply e1 e2 =>
+    let v1 := interpEnv! env e1
+    let v2 := interpEnv! env e2
+    .int (v1.asInt! * v2.asInt!)
+
+  | .less_than e1 e2 =>
+    let v1 := interpEnv! env e1
+    let v2 := interpEnv! env e2
+    .bool (v1.asInt! < v2.asInt!)
+
+  /- Conditionals evaluate the condition and select the branch -/
+  | .ifThenElse c t e =>
+    let vc := interpEnv! env c
+    if (vc.asBool!) then
+      interpEnv! env t
+    else
+      interpEnv! env e
+
+  /- Lambdas evaluate to a value with the lambda intact. -/
+  | .lambda name body => Value.lambda name body
+
+  /- To apply a lambda, we first evaluate the function expression and then
+     the argument expression. The function expression must indeed evaluate to
+     a lambda value, so that we can use substitution to replace `name` by the
+     argument value.
+   -/
+  | .apply funexp arg =>
+    let (name, body) := (interpEnv! env funexp).asLambda!
+    let argval := interpEnv! env arg
+    let env' := env.insert name argval
+    interpEnv! env' body
+
+  /- Variables: must be eliminated through substitution. Any left-over variable
+     indicates that it was unbound. -/
+  | .var name =>
+    match env.get? name with
+    | some v => v
+    | none => panic! s!"Unbound variable: {name}, env is {env.toList}"
 
 
 #eval interpEnv! ∅
@@ -280,7 +318,7 @@ partial def interpEnv! (env : Environment) : Expression → Value
                 (.multiply (.intLiteral 10) (.intLiteral 20)))
 #eval interpEnv! ∅ (.lambda "x" (.add (.var "x") (.intLiteral 1)))
 #eval interpEnv! ∅ (.apply (.lambda "x" (.add (.var "x") (.intLiteral 1))) (.intLiteral 42))
--- #eval interpEnv! ∅ (.var "x")  -- unbound variable
+#eval interpEnv! ∅ (.var "x")  -- unbound variable
 
 
 /-
@@ -359,11 +397,11 @@ partial def interpEnv! (env : Environment) : Expression → Value
   let vCond := interpEnv! env cond
   if vCond.asBool! then interpEnv! env eThen else interpEnv! env eElse
 | .lambda name body => .closure name body env
-| .apply func arg =>
-  let (name, body, funenv) := interpEnv! env func |>.asClosure
-  let v := interpEnv! env arg
-  let funenv' := funenv.insert name v
-  interpEnv! funenv' body
+| .apply funexp arg =>
+  let (name, body, funenv) := (interpEnv! env funexp).asClosure
+  let argval := interpEnv! env arg
+  let env' := funenv.insert name argval
+  interpEnv! env' body
 | .var name =>
   match env.get? name with
   | some v => v
@@ -375,7 +413,9 @@ def plus : Expression := (.lambda "x" (.lambda "y" (.add (.var "x") (.var "y")))
 def inc : Expression := (.apply plus (.intLiteral 1))
 def prog : Expression :=  (.lambda "x" (.apply inc (.var "x")))
 
--- Now it yields 42
+-- now it yields 42
 #eval interpEnv! ∅ (.apply prog (.intLiteral 41))
+-- and the partial application closes over the free variable `x`:
+#eval interpEnv! ∅ inc
 
 end LexicalScoping

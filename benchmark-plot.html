@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithm Performance Analysis</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 15px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: #569cd6;
+            margin: 0 0 5px 0;
+            font-size: 24px;
+        }
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #2d2d30;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .file-upload {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .file-input {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border: 1px solid #3c3c3c;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .function-selector {
+            display: flex;
+            gap: 20px;
+        }
+        .function-selector label {
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .function-selector input[type="checkbox"] {
+            transform: scale(1.1);
+        }
+        .chart-container {
+            position: relative;
+            height: 600px;
+            margin: 20px 0;
+            background: #2d2d30;
+            border-radius: 8px;
+            padding: 25px;
+        }
+        .chart-title {
+            color: #569cd6;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Algorithm Performance Analysis</h1>
+    </div>
+    
+    <div class="controls">
+        <div class="file-upload">
+            <label for="csvFile" style="color: #9cdcfe;">Upload CSV:</label>
+            <input type="file" id="csvFile" class="file-input" accept=".csv" />
+        </div>
+        <div class="function-selector">
+            <!-- <label><input type="checkbox" id="showReverse" checked> Reverse</label>
+            <label><input type="checkbox" id="showLength" checked> Length</label>
+            <label><input type="checkbox" id="showAppend" checked> Append</label> -->
+        </div>
+    </div>
+    
+    <div class="charts-grid" id="chartsContainer"></div>
+
+    <script>
+        let charts = {};
+        let currentData = [];
+
+        function parseCSV(csvText) {
+            const lines = csvText.trim().split('\n');
+            if (lines.length < 2) return [];
+            
+            const data = [];
+            for (let i = 1; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                
+                const values = line.split(',');
+                if (values.length > 5) {
+                    data.push({
+                        function: values[0].trim(),
+                        size: parseInt(values[1]),
+                        unit: values[2].trim(),
+                        baseTime: parseInt(values[3]),
+                        optTime: parseInt(values[4]),
+                        ratio: parseFloat(values[5].trim())
+                    });
+                } else if (values.length > 3) {
+                    data.push({
+                        function: values[0].trim(),
+                        size: parseInt(values[1]),
+                        unit: values[2].trim(),
+                        baseTime: parseInt(values[3]),
+                    });
+                }
+
+            }
+            return data;
+        }
+
+        function groupByFunction(data) {
+            const grouped = {};
+            for (const item of data) {
+                if (!grouped[item.function]) {
+                    grouped[item.function] = [];
+                }
+                grouped[item.function].push(item);
+            }
+            
+            for (const func in grouped) {
+                grouped[func].sort((a, b) => a.size - b.size);
+            }
+            
+            return grouped;
+        }
+
+        function createChart(funcName, funcData) {
+            const chartId = `chart-${funcName}`;
+            const existingChart = document.getElementById(chartId);
+            if (existingChart) {
+                existingChart.remove();
+            }
+
+            const container = document.createElement('div');
+            container.className = 'chart-container';
+            container.innerHTML = `
+                <div class="chart-title">${funcName.toUpperCase()} Performance</div>
+                <canvas id="${chartId}"></canvas>
+            `;
+            document.getElementById('chartsContainer').appendChild(container);
+
+            const sizes = funcData.map(d => d.size);
+            const baseTimes = funcData.map(d => d.baseTime);
+            const optTimes = funcData.map(d => d.optTime);
+            const ratios = funcData.map(d => d.ratio);
+            const unit = funcData[0].unit;
+
+            // Fixed colors across all algorithms
+            const baseColor = '#FF4444';        // Red for all base algorithms
+            const optimizedColor = '#00FF00';   // Green for all tail-optimized algorithms
+
+            const ctx = document.getElementById(chartId).getContext('2d');
+            const chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: sizes,
+                    datasets: [
+                        {
+                            label: 'Our implementation',
+                            data: baseTimes,
+                            borderColor: baseColor,
+                            backgroundColor: baseColor + '15',
+                            tension: 0.2,
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            borderWidth: 4,
+                            pointBackgroundColor: baseColor,
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2
+                        },
+                        {
+                            label: 'Standard library', 
+                            data: optTimes,
+                            borderColor: optimizedColor,
+                            backgroundColor: optimizedColor + '15',
+                            tension: 0.2,
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            borderWidth: 4,
+                            pointBackgroundColor: optimizedColor,
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: '#d4d4d4',
+                                font: { family: 'Courier New', size: 16, weight: 'bold' },
+                                padding: 20,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        },
+                        tooltip: {
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 13 },
+                            callbacks: {
+                                label: function(context) {
+                                    const ratio = ratios[context.dataIndex]
+                                    // context.datasetIndex === 0 ? 
+                                    //     (baseTimes[context.dataIndex] / optTimes[context.dataIndex]).toFixed(1) : '';
+                                    const suffix = context.datasetIndex === 0 ? ` (${ratio}x slower)` : '';
+                                    return `${context.dataset.label}: ${context.parsed.y}${unit}${suffix}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Input Size (elements)',
+                                color: '#d4d4d4',
+                                font: { family: 'Courier New', size: 16, weight: 'bold' }
+                            },
+                            ticks: { 
+                                color: '#d4d4d4', 
+                                font: { family: 'Courier New', size: 14 }
+                            },
+                            grid: { 
+                                color: 'rgba(255, 255, 255, 0.15)',
+                                lineWidth: 1
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: `Execution Time (${unit})`,
+                                color: '#d4d4d4',
+                                font: { family: 'Courier New', size: 16, weight: 'bold' }
+                            },
+                            ticks: { 
+                                color: '#d4d4d4', 
+                                font: { family: 'Courier New', size: 14 }
+                            },
+                            grid: { 
+                                color: 'rgba(255, 255, 255, 0.15)',
+                                lineWidth: 1
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+
+            charts[funcName] = chart;
+        }
+
+        function updateDisplay() {
+            if (currentData.length === 0) return;
+
+            const grouped = groupByFunction(currentData);
+            
+            // Clear existing charts
+            document.getElementById('chartsContainer').innerHTML = '';
+            Object.values(charts).forEach(chart => chart.destroy());
+            charts = {};
+
+            // Create charts for selected functions
+            for (const [funcName, funcData] of Object.entries(grouped)) {
+                if (funcData.length > 0) {
+                    createChart(funcName, funcData);
+                }
+            }
+        }
+
+        function processFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const csvText = e.target.result;
+                currentData = parseCSV(csvText);
+                
+                if (currentData.length === 0) {
+                    alert('No valid data found in CSV file.');
+                    return;
+                }
+
+                updateDisplay();
+            };
+            reader.readAsText(file);
+        }
+
+        // Event listeners
+        document.getElementById('csvFile').addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                processFile(e.target.files[0]);
+            }
+            e.target.value = null; 
+        });
+
+        document.getElementById('showReverse').addEventListener('change', updateDisplay);
+        document.getElementById('showLength').addEventListener('change', updateDisplay);
+        document.getElementById('showAppend').addEventListener('change', updateDisplay);
+    </script>
+</body>
+</html>

@@ -144,6 +144,10 @@ def Bool.fold (ftrue : β) (ffalse : β) (b : Bool) : β :=
   | true => ftrue
   | false => ffalse
 
+-- true.fold :: β → β → β
+-- false.fold :: β → β → β
+
+
 /-
   Now, we want to use this fold function to represent Boolean values directly.
   A Church-encoded Boolean is a function that takes two arguments (the
@@ -169,6 +173,15 @@ def false : Bool := fun _ ffalse => ffalse
 -/
 def not (b : Bool) : Bool :=
   fun ftrue ffalse => b ffalse ftrue
+
+/-
+  not true
+  = not (λ ftrue ffalse => ftrue)
+  = λ ftrue ffalse => (λ ftrue ffalse => ftrue) ffalse ftrue
+  = λ ftrue ffalse => ffalse
+  = false
+-/
+
 def and (b1 b2 : Bool) : Bool :=
   fun ftrue ffalse => b1 (b2 ftrue ffalse) ffalse
 def or (b1 b2 : Bool) : Bool :=
@@ -198,18 +211,17 @@ def or (b1 b2 : Bool) : Bool :=
   `n` as a function that applies the successor function `n` times to the base case.
 -/
 
-def Nat := ∀ {β}, (β → β) → β → β
+def Nat := ∀ {β}, β → (β → β) → β
 
-def zero : Nat := fun _ z => z
-def succ (n : Nat) : Nat :=
-  fun s z => s (n s z)
+def zero: Nat := λ fzero fsucc => fzero
+def succ (n : Nat) : Nat := λ fzero fsucc => fsucc (n fzero fsucc)
 
 def one : Nat := succ zero
 def two : Nat := succ (succ zero)
 def three : Nat := succ (succ (succ zero))
 
 def toNat (n : Nat) : _root_.Nat :=
-  n (fun x => x + 1) 0
+  n 0 (λ x => x + 1)
 
 #assert (toNat zero) == 0
 #assert (toNat one) == 1
@@ -218,10 +230,37 @@ def toNat (n : Nat) : _root_.Nat :=
 
 /- We can also define basic arithmetic operations for Church numerals. -/
 def add (m n : Nat) : Nat :=
-  fun s z => m s (n s z)
+  λ fzero fsucc =>
+    m (n fzero fsucc) (fun x => fsucc x)
+
+/-
+  add zero one
+  = add (λ fzero fsucc => fzero)
+        ((λ fzero fsucc => fsucc (n fzero fsucc)) (λ fzero fsucc => fzero))
+  = add (λ fzero fsucc => fzero)
+        (λ fzero fsucc => fsucc fzero)
+  = λ fzero fsucc =>
+    (λ fzero fsucc => fzero) ((λ fzero fsucc => fsucc fzero) fzero fsucc)
+                             (λ x => fsucc x)
+  = λ fzero fsucc =>
+    fsucc fzero
+
+  add one zero =
+  = add ((λ fzero fsucc => fsucc ((λ fzero fsucc => fzero) fzero fsucc)))
+        (λ fzero fsucc => fzero)
+  = add (λ fzero fsucc => fsucc fzero)
+        (λ fzero fsucc => fzero)
+  = λ fzero fsucc =>
+    (λ fzero fsucc => fsucc fzero) ((λ fzero fsucc => fzero) fzero fsucc)
+                                   (λ x => fsucc x)
+  = λ fzero fsucc =>
+    (λ x => fsucc x) ((λ fzero fsucc => fzero) fzero fsucc)
+  = λ fzero fsucc =>
+    fsucc fzero
+-/
 
 def mul (m n : Nat) : Nat :=
-  fun s z => m (n s) z
+  fun z s => m z (λ pred => n pred s)
 
 #assert (toNat (add one three)) == 4
 #assert (toNat (add two three)) == 5

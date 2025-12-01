@@ -235,6 +235,11 @@ def deadCode? (instructions: List Instruction) : Option Nat :=
 #assert (deadCode? recursiveFactorial) == none
 #assert (deadCode? [.return, .call "f", .jump 1]) == none -- The jump is unreachable, but we ignore this case.
 
+/-
+Check whether some function in `program` has a `call` to a function name that `program` doesn't
+contain. In that case, return the name of the function containing the invalid `call` and the index
+of that `call` instruction.
+-/
 def Program.invalidCall? (program: Program) : Option (String × Nat) :=
   sorry
 
@@ -484,7 +489,16 @@ def Path.recurse (path: Path) : Path :=
 
 /-
 In this language extension, instructions after a `br` (unconditional) are dead code.
-Return the path to the first instruction after a `br`.
+Return the path to the first instruction after a `br` in the same nesting.
+To not overcomplicate this exercise, do **not** consider nested cases like the following:
+```
+block {
+  block {
+    br 1
+  }
+  … (Actually dead code, but we ignore it)
+}
+```
 -/
 def deadCode? (instructions: List Instruction) : Option Path :=
   sorry
@@ -496,6 +510,7 @@ def deadCode? (instructions: List Instruction) : Option Path :=
 #assert (deadCode? [.br 0]) == none
 #assert (deadCode? [.brIf 0, .core .gt]) == none
 #assert (deadCode? [.loop [.core .gt, .br 0]]) == none
+#assert (deadCode? [.block [.block [.br 1], .core .gt]]) == none -- We ignore nested cases here.
 
 /-
 Return whether a loop or a block is targeted by some branching by checking its `instructions`.

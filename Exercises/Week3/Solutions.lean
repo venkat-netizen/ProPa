@@ -467,8 +467,8 @@ partial def generateFreshName (base : String) (used : List String) : String :=
 
 
 /-
-Implement the correct substitution function for lambda calculus with the use of `Expr.fold`,
-`freeVariables`, and `generateFreshName`.
+Implement the correct substitution function for lambda calculus
+with the use of `freeVariables`, and `generateFreshName`.
 -/
 partial def Expr.subst (exp : Expr) (name : String) (replacement : Expr) : Expr :=
   -- SOLUTION
@@ -488,6 +488,25 @@ partial def Expr.subst (exp : Expr) (name : String) (replacement : Expr) : Expr 
           lambda n (body.subst name replacement)
   | apply func arg =>
       apply (func.subst name replacement) (arg.subst name replacement)
+  -- END
+  -- ALTERNATIVE SOLUTION (with the use of `Expr.fold`)
+  -- exp.fold fvar flambda fapply name replacement
+  --   where
+  --     fvar (n : String) : String → Expr → Expr :=
+  --       fun t r => if n == t then r else var n
+  --     flambda (n : String) (body : String → Expr → Expr) : String → Expr → Expr := fun t r =>
+  --       if n == t then
+  --         lambda n (body n (var n))
+  --       else
+  --         let vars := freeVariables r
+  --         if vars.contains n then
+  --           let fresh := generateFreshName n vars
+  --           let b := (body n (var fresh)).subst n (var fresh) |>.subst name replacement
+  --           lambda fresh b
+  --         else
+  --           lambda n (body t r)
+
+  --     fapply (func : String → Expr → Expr) (arg : String → Expr → Expr) : String → Expr → Expr := fun t r => apply (func t r) (arg t r)
   -- END
 
 

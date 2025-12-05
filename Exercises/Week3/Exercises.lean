@@ -384,8 +384,8 @@ partial def generateFreshName (base : String) (used : List String) : String :=
 
 
 /-
-Implement the correct substitution function for lambda calculus with the use of `Expr.fold`,
-`freeVariables`, and `generateFreshName`.
+Implement the correct substitution function for lambda calculus
+with the use of `freeVariables` and `generateFreshName`.
 -/
 partial def Expr.subst (exp : Expr) (name : String) (replacement : Expr) : Expr :=
   sorry

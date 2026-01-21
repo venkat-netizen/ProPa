@@ -1,0 +1,24 @@
+
+name = "functional"
+version = "0.1.0"
+
+defaultTargets = ["Functional"]
+
+[[lean_lib]]
+name = "Testing"
+
+[[lean_lib]]
+name = "Functional"
+
+[[lean_exe]]
+name = "benchmark-baseline"
+root = "Functional.PerformanceBaseline"
+
+[[lean_exe]]
+name = "benchmark-accumulators"
+root = "Functional.PerformanceAccumulators"
+
+[[require]]
+name = "plausible"
+version = "=0.1.0"
+scope = "leanprover-community"

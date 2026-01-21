@@ -206,8 +206,7 @@ instance : Append (List α) where
 
 #assert numbers.length == 3
 
-def moreNumbers : List Nat := 4 :: 5 :: []
-#assert (numbers ++ moreNumbers) == (1 :: 2 :: 3 :: 4 :: 5 :: [])
+#assert (numbers ++ 4 :: 5 :: []) == (1 :: 2 :: 3 :: 4 :: 5 :: [])
 
 /-
   Every recursive function follows the same template:
@@ -241,8 +240,8 @@ instance [ToString α] : Repr (List α) where
 /- Pretty print a list with commas and brackets. -/
 def List.separated [ToString α] (sep : String) (l : List α) : String :=  match l with
     | [] => ""
-    | hd :: [] => (ToString.toString hd : String)
-    | hd :: tl => (ToString.toString hd : String) ++ ", " ++ tl.separated sep
+    | hd :: [] => ToString.toString hd
+    | hd :: tl => ToString.toString hd ++ ", " ++ tl.separated sep
 def List.prettyString [ToString α] (l : List α) : String :=
   "[" ++ l.separated ", " ++ "]"
 
@@ -312,10 +311,10 @@ def Nat.mul (m n : Nat) : Nat :=
   | zero => zero                -- Base case: 0 * n = 0
   | succ m' => n.add (m'.mul n) -- Recursive case: (m+1) * n = n + (m * n)
 
-def Nat.factorial (n : Nat) : Nat :=
+def Nat.pow (m n : Nat) : Nat :=
   match n with
-  | zero => succ zero                     -- Base case: 0! = 1
-  | succ m => (succ m).mul (factorial m)  -- Recursive case: n! = n * (n-1)!
+  | zero => succ zero              -- Base case: m^0 = 1
+  | succ n' => m.mul (m.pow n')    -- Recursive case: m^(n+1) = m * m^n
 
 /- Convert from our Nat to the built-in Nat type. -/
 def Nat.toNat (n : Nat) : _root_.Nat :=
@@ -334,11 +333,6 @@ instance : OfNat Nat n where
   ofNat := fromNat n
 instance : Repr Nat where
   reprPrec n _ := toString n.toNat
-
-def Nat.pow (m n : Nat) : Nat :=
-  match n with
-  | zero => succ zero              -- Base case: m^0 = 1
-  | succ n' => m.mul (m.pow n')    -- Recursive case: m^(n+1) = m * m^n
 
 #assert (Nat.pow 2 8).toNat == 256
 #assert (Nat.pow 3 5).toNat == 243
@@ -401,7 +395,7 @@ def Route.turnCount (r : Route) : Nat :=
   to produce the final sorted list.
 -/
 
-partial def List.quicksort [Ord α] (list : List α) : List α :=
+private partial def List.quicksort [Ord α] (list : List α) : List α :=
   match list with
   | nil => nil  -- Base case: an empty list is already sorted
   | pivot :: tail =>

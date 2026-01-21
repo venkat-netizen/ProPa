@@ -200,7 +200,7 @@ def aString := "hello_world"
 #eval BinaryTree.zipWith (fun x y => x + y) exampleTree exampleTree
 #eval BinaryTree.zipWith (fun x y => ToString.toString x ++ ": " ++ y)
   (exampleTree.map fun x => x * x)
-  (exampleTree.map (fun x => aString |>.drop x |>.take x))
+  (exampleTree.map (fun x => aString |>.drop x |>.take x |>.toString))
 
 /-
   The implementations of `map`, `filter`, and `zipWith` for binary trees

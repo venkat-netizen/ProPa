@@ -16,3 +16,9 @@ import Functional.Interpreter
 -- Performance, Tail Recursion, and Accumulators
 -- import Functional.PerformanceBaseline
 -- import Functional.PerformanceAccumulators
+
+
+-- Specification and Property-Based Testing
+import Functional.Specification.Reverse
+import Functional.Specification.Sorting
+import Functional.Specification.Bounded

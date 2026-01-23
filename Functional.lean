@@ -17,7 +17,6 @@ import Functional.Interpreter
 -- import Functional.PerformanceBaseline
 -- import Functional.PerformanceAccumulators
 
-
 -- Specification and Property-Based Testing
 import Functional.Specification.Reverse
 import Functional.Specification.Sorting

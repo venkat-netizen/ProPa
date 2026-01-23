@@ -181,12 +181,12 @@ def BinaryTree.sum : BinaryTree Int → Int
 /-
   Plausible tells us "Failed to create a `testable` instance" to indicate that it does
   not know how to generate random `BinaryTree` values. To fix this, we need to define
-  two instance for `BinaryTree`:  `Arbitrary` and `Shrinkable`.
+  two instances for `BinaryTree`:  `Arbitrary` and `Shrinkable`.
 -/
 
 /- Enumerate randomly generated binary trees -/
 instance [Arbitrary α] : Arbitrary (BinaryTree α) where
-  /- We need ot provide a Gen (BinaryTree α). `Gen.sized` uses
+  /- We need to provide a Gen (BinaryTree α). `Gen.sized` uses
      the size parameter to control the size of generated values. -/
   arbitrary := Gen.sized go
   where

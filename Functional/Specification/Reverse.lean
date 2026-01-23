@@ -37,7 +37,7 @@ def reverse (xs : List α) : List α :=
   pen and paper are not scalable for practical software development.
 
   Maybe we can use more mechanic (i.e., tool-supported) techniques for checking these properties?
-  The first step is to express our properties as code (rather than as comments). Lean incldues
+  The first step is to express our properties as code (rather than as comments). Lean includes
   a language for writing logical formulas called "propositions", which are programs of type `Prop`:
 -/
 

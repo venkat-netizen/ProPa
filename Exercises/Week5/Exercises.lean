@@ -1,7 +1,8 @@
 import Testing
 
 /-
-Complete the functions below ending with `Acc` with an accumulator version of their original.
+Complete the functions ending with `Acc` with an accumulator version of their original.
+The functions ending with `Acc` don't have to be tail-recursive.
 -/
 
 def factorial (n: Nat) : Nat :=
@@ -98,19 +99,6 @@ def BinaryTree.filterAcc (tree: BinaryTree α) (p: α → Bool) : List α :=
 #assert (binaryTree.filter (fun x => x % 2 == 1)) == (binaryTree.filterAcc (fun x => x % 2 == 1))
 #assert (singleLeaf.filter (fun x => x > 0)) == (singleLeaf.filterAcc (fun x => x > 0))
 
--- Check if a value exists anywhere in the tree.
-def BinaryTree.contains (target : α) [BEq α] (tree: BinaryTree α) : Bool :=
-  match tree with
-  | empty => false
-  | leaf val => val == target
-  | node left right => left.contains target || right.contains target
-
-def BinaryTree.containsAcc (target : α) [BEq α] (tree: BinaryTree α) : Bool :=
-  sorry
-
-#assert (binaryTree.contains 3) == (binaryTree.containsAcc 3)
-#assert (binaryTree.contains 9) == (binaryTree.containsAcc 9)
-
 structure RoseTree (α : Type) where
   val: α
   children: List (RoseTree α)
@@ -118,13 +106,12 @@ structure RoseTree (α : Type) where
 -- Sum all values in the tree.
 def RoseTree.sum (tree: RoseTree Nat) : Nat :=
   match tree with
-  | { val, children := [] } => val
   | { val, children } => val + sumChildren children
 where
   sumChildren children :=
     match children with
     | [] => 0
-    | tree :: rest => tree.sum + sumChildren rest
+    | tree' :: rest => tree'.sum + sumChildren rest
 
 def RoseTree.sumAcc (tree: RoseTree Nat) : Nat :=
   sorry
@@ -133,8 +120,8 @@ def singleRose : RoseTree Nat := { val := 42, children := [] }
 def roseTree : RoseTree Nat :=
   { val := 10, children := [
     { val := 5, children := [
-      { val := 1, children := []},
-      { val := 2, children := []}
+        { val := 1, children := []},
+        { val := 2, children := []}
       ] },
     { val := 8, children := [] }
   ] }
@@ -145,7 +132,6 @@ def roseTree : RoseTree Nat :=
 -- Collect all values in depth-first order.
 def RoseTree.flatten (tree: RoseTree α) : List α :=
   match tree with
-  | { val, children := [] } => [val]
   | { val, children } => val :: flattenChildren children
 where
   flattenChildren children :=
@@ -158,3 +144,24 @@ def RoseTree.flattenAcc (tree: RoseTree α) : List α :=
 
 #assert singleRose.flatten == singleRose.flattenAcc
 #assert roseTree.flatten == roseTree.flattenAcc
+
+-- Check if the `target` value exists anywhere in the tree.
+def BinaryTree.contains (target : α) [BEq α] (tree: BinaryTree α) : Bool :=
+  match tree with
+  | empty => false
+  | leaf val => val == target
+  | node left right => left.contains target || right.contains target
+
+/-
+Implement a **tail-recursive** version of `BinaryTree.contains`.
+Use an explicit stack as a list of trees to keep track of remaining (sub-)trees. Initialize it with
+the initial `tree`, so your helper function should be called with `[tree]` as the only argument.
+
+Since the explicit stack is allocated on the heap, it avoids overflowing the implicit stack which
+can happen if `BinaryTree.contains` is applied on a huge tree.
+-/
+partial def BinaryTree.containsTR (target : α) [BEq α] (tree: BinaryTree α) : Bool :=
+  sorry
+
+#assert (binaryTree.contains 3) == (binaryTree.containsTR 3)
+#assert (binaryTree.contains 9) == (binaryTree.containsTR 9)

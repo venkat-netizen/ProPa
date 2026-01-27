@@ -21,3 +21,8 @@ import Functional.Interpreter
 import Functional.Specification.Reverse
 import Functional.Specification.Sorting
 import Functional.Specification.Bounded
+
+-- Modularity, Interfaces, and Modules
+import Functional.Modularity.Interfaces
+import Functional.Modularity.Rational
+import Functional.Modularity.RationalClient

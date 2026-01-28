@@ -245,7 +245,7 @@ def send (data : α) : String :=
   let _ := ar -- simulate sending byte array over network
   "ok"
 
-def receive [Inhabited α] (ar : ByteArray) : α :=
+def receive [Inhabited α] : α :=
   let ar := sorry -- simulate receiving byte array from network
   match Serializable.deserialize ar with
   | none => panic! "Received corrupted data"
@@ -365,6 +365,10 @@ partial def bfs_banker [BEq α] [Hashable α] := bfsWithQueue BankersQueue α
   This is acceptable because after each `reverse`, we get n dequeue operations in constant time
   before another `reverse` is needed. Thus, the cost of `reverse` amortizes over the subsequent n
   dequeue operations. Therefore, `bfs_banker` provides an efficient breadth-first search implementation.
+
+  The implementation of efficient immutable data structures is an interesting topic of study.
+  You can find an excellent introduction to efficient immutable data structures in
+  Chris Okasaki's "Purely Functional Data Structures".
 -/
 
 /-

@@ -17,6 +17,10 @@ root = "Functional.PerformanceBaseline"
 name = "benchmark-accumulators"
 root = "Functional.PerformanceAccumulators"
 
+[[lean_exe]]
+name = "io"
+root = "Functional.Effectful.IO"
+
 [[require]]
 name = "plausible"
 version = "=0.1.0"

@@ -26,3 +26,8 @@ import Functional.Specification.Bounded
 import Functional.Modularity.Interfaces
 import Functional.Modularity.Rational
 import Functional.Modularity.RationalClient
+
+
+-- Effectful Programming with Monads
+-- import Functional.Effectful.IO
+import Functional.Effectful.Monads

@@ -66,7 +66,21 @@ class MyMonad (m : Type → Type) where
 #check (inferInstance : Monad IO)
 
 /-
-  We can use `pure` and `bind` directly to sequence computations `IO` actions:
+  Since `IO` is a `Monad`, we can use do notation to sequence `IO` computations:
+-/
+
+def echoTwiceDo : IO Unit := do
+  let stdin ← IO.getStdin
+  IO.println "First lines:"
+  let line1 ← stdin.getLine
+  IO.println "Second lines:"
+  let line2 ← stdin.getLine
+  IO.println (line1 ++ line2)
+
+/-
+  However, `do` notation is nothing but syntactic sugar for chaining together calls to `bind`
+  (written as `>>=` infix). The above `echoTwiceDo` function can be rewritten without
+  `do` notation as follows:
 -/
 
 def echoTwice : IO Unit :=
@@ -77,20 +91,6 @@ def echoTwice : IO Unit :=
   stdin.getLine >>= (fun line2 =>
   IO.println (line1 ++ line2))))))
 
-/-
-  However, using `bind` directly can lead to deeply nested code that is hard to read.
-  This is where `do` notation comes in: It provides a more readable syntax for chaining
-  together monadic computations. The above `echoTwice` function can be rewritten using
-  `do` notation as follows:
--/
-
-def echoTwiceDo : IO Unit := do
-  let stdin ← IO.getStdin
-  IO.println "First lines:"
-  let line1 ← stdin.getLine
-  IO.println "Second lines:"
-  let line2 ← stdin.getLine
-  IO.println (line1 ++ line2)
 
 
 /-
@@ -167,6 +167,14 @@ def parseInt (s : String) : Except String Int :=
   match s.toInt? with
   | some n => Except.ok n
   | none => Except.error s!"Invalid integer: {s}"
+
+def parseAndAdd_nomonad (s1 s2 : String) : Except String Int :=
+  match parseInt s1 with
+  | Except.ok n1 =>
+    match parseInt s2 with
+    | Except.ok n2 => Except.ok (n1 + n2)
+    | Except.error err2 => Except.error err2
+  | Except.error err1 => Except.error err1
 
 def parseAndAdd (s1 s2 : String) : Except String Int := do
   let n1 ← parseInt s1
@@ -408,11 +416,11 @@ instance : Monad (State σ) where
 
 def get : State σ σ :=
   ⟨fun s => (s, s)⟩
-def put (s : σ) : State σ Unit :=
+def set (s : σ) : State σ Unit :=
   ⟨fun _ => ((), s)⟩
 def modify (f : σ → σ) : State σ Unit := do
   let s ← get
-  put (f s)
+  set (f s)
 
 
 /- Using the State Monad -/
@@ -426,7 +434,7 @@ def tick : State Nat Unit := do
   modify (fun n => n + 1)
 
 def reset : State Nat Unit :=
-  put 0
+  set 0
 
 /-
   Each tick increments the counter by one. The reset operation sets the counter back to zero.
@@ -483,7 +491,7 @@ def tick : State S Unit := do
   modify (fun s => { s with current := s.current + 1, total := s.total + 1 })
 
 def reset : State S Unit :=
-  put {}
+  set {}
 
 def lap : State S Unit := do
   let s ← get
@@ -493,7 +501,7 @@ def lap : State S Unit := do
     | some best => some (Nat.min best lapTime)
     | none => some lapTime
   let avgLap := s.total.toFloat / laps.toFloat
-  put ⟨ 0, s.total, laps, bestLap, avgLap ⟩
+  set ⟨ 0, s.total, laps, bestLap, avgLap ⟩
 
 /-
   As an example, consider we run three laps. These laps take 10, 12, and 8 ticks respectively.

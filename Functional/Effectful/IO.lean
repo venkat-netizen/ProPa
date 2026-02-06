@@ -61,7 +61,7 @@ def helloWorld := do
      then reads a line from `stdin`, then trims the line, and finally
      prints a greeting.
   2. The results of effectul operations can be bound to names using the
-     `let x ← op` operator. This is similar to `let x ← fun`, but for
+     `let x ← op` operator. This is similar to `let x := fun`, but for
      effectful operations. Note how `stdin` and `line` are bound to the results
      of the effectful operations `IO.getStdin` and `stdin.getLine` using `←`,
      whereas `name` is bound to the result of a pure operation `line.trimAscii`
@@ -138,7 +138,7 @@ def Argument.isVar (arg : Argument) (name : String) : Bool :=
   argument ::= "-" name [ "=" value ] | "--" name [ "=" value ]
   ```
 
-  Of course, during parsing, we need may encounter errors, such as an argument
+  Of course, during parsing, we may encounter errors, such as an argument
   not starting with a dash, or an argument with an empty name. In many languages,
   we would use exceptions to signal errors. However, exceptions are side-effects:
   A function of type `String → Argument` must yield an `Argument` for every input

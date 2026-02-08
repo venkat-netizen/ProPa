@@ -1,4 +1,3 @@
-
 /- # Effectful Functional Programming -/
 
 /-
@@ -29,7 +28,7 @@
   changed). By isolating effectful code, we can still use equational reasoning for
   the pure parts of our code.
 
-  In this module, we will explore how express effectful computations in Lean,
+  In this module, we will explore how to express effectful computations in Lean,
   we will look behind the scenes to see how effects are implemented using
   monads, and we will explore how to compose monads to combine multiple effects.
 -/

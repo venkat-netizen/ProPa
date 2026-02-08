@@ -198,9 +198,9 @@ itself is also an iterator.
 Implement `Iterator` for the type `Chain` below. Both iterators need to return the same type.
 -/
 
-structure Chain (i1 i2: Type) where
-  iter1: i1
-  iter2: i2
+structure Chain (I1 I2: Type) where
+  iter1: I1
+  iter2: I2
 
 
 

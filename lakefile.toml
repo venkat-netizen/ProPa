@@ -21,7 +21,17 @@ root = "Functional.PerformanceAccumulators"
 name = "io"
 root = "Functional.Effectful.IO"
 
+[[lean_exe]]
+name = "shell"
+root = "Functional.Effectful.Shell.Main"
+
 [[require]]
 name = "plausible"
 version = "=0.1.0"
 scope = "leanprover-community"
+
+[[require]]
+name = "Regex"
+git = "https://github.com/pandaman64/lean-regex"
+rev = "v4.27.1-rc1"
+subDir = "regex"

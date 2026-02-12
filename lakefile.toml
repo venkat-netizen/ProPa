@@ -23,7 +23,7 @@ root = "Functional.Effectful.IO"
 
 [[lean_exe]]
 name = "shell"
-root = "Functional.Effectful.Shell.Main"
+root = "Functional.Effectful.Shell"
 
 [[require]]
 name = "plausible"
@@ -35,3 +35,7 @@ name = "Regex"
 git = "https://github.com/pandaman64/lean-regex"
 rev = "v4.27.1-rc1"
 subDir = "regex"
+
+[[lean_exe]]
+name = "game"
+root = "Exercises.Week8.Solutions"

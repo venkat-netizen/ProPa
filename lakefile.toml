@@ -38,4 +38,4 @@ subDir = "regex"
 
 [[lean_exe]]
 name = "game"
-root = "Exercises.Week8.Solutions"
+root = "Exercises.Week8.Exercises"

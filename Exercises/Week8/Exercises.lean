@@ -7,7 +7,7 @@ namespace Monads
 Use the `Except` monad to implement a function `divideM` which divides a natural number `m` by `n`.
 Throw the error message `"Division by zero!"` when `n` is zero.
 -/
-def Nat.divideM (m n : Nat) : Except String Nat := do
+def Nat.divideM (m n : Nat) : Except String Nat :=
   sorry
 
 #assert (Nat.divideM 3 1) == Except.ok 3
@@ -22,7 +22,7 @@ def Nat.divideM (m n : Nat) : Except String Nat := do
 Use the `Except` monad to implement a monadic zip function on lists.
 Throw the error message `"Length mismatch!"` if the two input lists don't have the same length.
 -/
-def List.zipM  (xs : List α) (ys : List β) : Except String (List (α × β)) := do
+def List.zipM  (xs : List α) (ys : List β) : Except String (List (α × β)) :=
   sorry
 
 #assert (List.zipM [1, 2, 3] [4, 5, 6]) == Except.ok [(1, 4), (2, 5), (3, 6)]
@@ -127,9 +127,10 @@ Use the `do` notation.
 def generateGrimoire (forms elements : List String) : List String := do
   sorry
 
+
+
 #assert (generateGrimoire ["Ball", "Ray", "Cone"] ["Fire", "Ice", "Slime"])
   == ["Ball Fire", "Ball Ice", "Ball Slime", "Ray Fire", "Ray Ice", "Ray Slime", "Cone Fire", "Cone Ice", "Cone Slime"]
-
 
 /-
 #### Exercise 6

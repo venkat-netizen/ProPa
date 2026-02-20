@@ -25,6 +25,14 @@ root = "Functional.Effectful.IO"
 name = "shell"
 root = "Functional.Effectful.Shell"
 
+[[lean_exe]]
+name = "async"
+root = "Functional.Async.Async"
+
+[[lean_exe]]
+name = "primes"
+root = "Functional.Async.Primes"
+
 [[require]]
 name = "plausible"
 version = "=0.1.0"

@@ -413,7 +413,7 @@ def plus : Expression := (.lambda "x" (.lambda "y" (.add (.var "x") (.var "y")))
 def inc : Expression := (.apply plus (.intLiteral 1))
 def prog : Expression :=  (.lambda "x" (.apply inc (.var "x")))
 
--- now it yields 42
+-- Now it yields 42
 #eval interpEnv! ∅ (.apply prog (.intLiteral 41))
 -- and the partial application closes over the free variable `x`:
 #eval interpEnv! ∅ inc

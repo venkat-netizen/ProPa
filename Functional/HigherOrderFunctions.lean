@@ -515,5 +515,4 @@ def myUtilities (privateKey : String) : Utilities :=
     decryptFunc := decryptFunction privateKey
   }
 
-
 end Lambda

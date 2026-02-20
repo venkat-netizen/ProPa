@@ -194,7 +194,7 @@ def parseArg (arg : String) : Except Error Argument := do
   | split => throw (Error.argumentFormat s!"{trimmed}, got too many '=': {split}")
 
 /-
-  Now we can implement `parseArgs`, which parses a list of argument strings
+  Now, we can implement `parseArgs`, which parses a list of argument strings
   into a list of `Argument` values, or raises an `Error` at the first ill-formed
   argument. This sounds like a job for `map`! Unfortunately, `map` only works for
   pure functions `f : α → β`, but not for `parseArg : String → Except Error Argument`.

@@ -71,7 +71,7 @@ Define a property `WellFormed` which checks if a binary tree is a binary search 
 And try to define several examples to check if you implement this property correctly.
 -/
 
-
+-- REMOVED
 def BinaryTree.compare [Ord α] (tree : BinaryTree α) (elem : α)
   (p : α → α → Bool) : Bool :=
   match tree with
@@ -80,7 +80,7 @@ def BinaryTree.compare [Ord α] (tree : BinaryTree α) (elem : α)
     match (p elem elem') with
     | true => false
     | _ => l.compare elem p && r.compare elem p
-
+-- REMOVED
 
 def BinaryTree.WellFormed [Ord α] (tree : BinaryTree α) : Bool :=
   -- SOLUTION
@@ -209,7 +209,7 @@ def BinaryTree.delete [Ord α] (tree : BinaryTree α) (x : α) : BinaryTree α :
 -- Please write your specifications and perform
 -- property-based testing at here:
 
-
+-- REMOVED
 
 -- Fixed version
 def BinaryTree.splitMin' [Ord α] (tree : BinaryTree α) : Option (α × BinaryTree α) :=
@@ -250,7 +250,7 @@ example (l : List Nat) (x : Nat) :
 example (l : List Nat) (a : Nat) :
   let tree := BinaryTree.fromList l
   WellFormed tree → WellFormed (tree.delete' a) := by plausible
-
+-- REMOVED
 
 end Treesort
 
@@ -330,7 +330,7 @@ def mergeIntervals (intervals : List Interval) : List Interval :=
 -- property-based testing at here:
 
 
-
+-- REMOVED
 
 -- Fixed version
 def mergeIntervals' (intervals : List Interval) : List Interval :=
@@ -381,7 +381,7 @@ def MergePreservesCoverage (intervals : List Interval) (p : Nat) : Bool :=
 
 example (intervals : List Interval) (p : Nat) :
   MergePreservesCoverage intervals p := by plausible
-
+-- REMOVED
 
 
 /-
@@ -436,7 +436,7 @@ def lengthOfLongestSubstring (s : String) : Nat :=
 -- Please write your specifications and perform
 -- property-based testing at here:
 
-
+-- REMOVED
 
 -- Fixed version
 def lengthOfLongestSubstring' (s : String) : Nat :=
@@ -468,3 +468,5 @@ def naiveLongestSubstring (s : String) : Nat :=
   | x :: xs => xs.contains x || hasRepeats xs
 
 example (s : String) : lengthOfLongestSubstring' s = naiveLongestSubstring s := by plausible
+
+-- REMOVED

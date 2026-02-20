@@ -135,7 +135,7 @@ def checkUser (username: Username) (password: String) (role: Role) : M Unit := d
 
 /-
 Handler for the `/get-submissions` path.
-1. Use `checkUser` with the `Student` role.
+1. Use `checkUser` with the `Teacher` role.
 2. Look for the submission with `studentName` in the assignment with `assignmentName`.
   - If the submission exists, return `Ok` with the submission's `code`.
   - Otherwise, throw `NotFound` with an error message.
@@ -156,7 +156,7 @@ def grade (form: GradeForm) : M Response := do
 /-
 Handler for the `/submit` path.
 1. Use `checkUser` with the `Student` role.
-2. Look for the submission with `studentName` in the assignment with `assignmentName`.
+2. Look for the submission with `username` in the assignment with `assignmentName`.
   - If the assignment doesn't exist, throw `BadRequest` with an error message.
   - If the submission already exists and has a grade, throw `BadRequest` with an error message.
   - Otherwise, insert the submission or update its `code`, update the state and return `Ok` with a

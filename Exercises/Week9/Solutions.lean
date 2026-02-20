@@ -74,14 +74,15 @@ instance : FromForm GradeForm where
   extract form := do
     -- SOLUTION
     let super <- FromForm.extract form
-    let grade <- form.field "grade"
-    match grade with
-    | "VeryGood" => return { super, grade := Grade.VeryGood }
-    | "Good" => return { super, grade := Grade.Good }
-    | "Ok" => return { super, grade := Grade.Ok }
-    | "Bad" => return { super, grade := Grade.Bad }
-    | "VeryBad" => return { super, grade := Grade.VeryBad }
-    | _ => throw s!"Can't parse {grade} as grade"
+    let gradeStr <- form.field "grade"
+    let grade <- match gradeStr with
+                 | "VeryGood" => pure Grade.VeryGood
+                 | "Good" => pure Grade.Good
+                 | "Ok" => pure Grade.Ok
+                 | "Bad" => pure Grade.Bad
+                 | "VeryBad" => pure Grade.VeryBad
+                 | _ => throw s!"Can't parse {gradeStr} as grade"
+    return { super, grade }
     -- END
 
 -- The extracted form for the `/submit` path. `code` is the submission in form of source code.
@@ -166,14 +167,14 @@ def checkUser (username: Username) (password: String) (role: Role) : M Unit := d
 
 /-
 Handler for the `/get-submissions` path.
-1. Use `checkUser` with the `Student` role.
+1. Use `checkUser` with the `Teacher` role.
 2. Look for the submission with `studentName` in the assignment with `assignmentName`.
   - If the submission exists, return `Ok` with the submission's `code`.
   - Otherwise, throw `NotFound` with an error message.
 -/
 def getSubmission (form: GetSubmissionForm) : M Response := do
   -- SOLUTION
-  checkUser form.username form.password Role.Student
+  checkUser form.username form.password Role.Teacher
   let st <- get
   match st.assignments[form.assignmentName]? >>= (fun assignment => assignment[form.studentName]?) with
   | some submission => return { status := HttpStatus.Ok, body := submission.code }
@@ -194,10 +195,10 @@ def grade (form: GradeForm) : M Response := do
   match st.assignments[form.super.assignmentName]? with
   | none => throw { status := HttpStatus.BadRequest, body := s!"No assignment {form.super.assignmentName}" }
   | some assignment =>
-    match assignment[form.super.username]? with
+    match assignment[form.super.studentName]? with
     | none => throw { status := HttpStatus.BadRequest, body := s!"No submission from the student {form.super.studentName}" }
     | some submission => 
-      let assignment := assignment.insert form.super.username { submission with grade := form.grade }
+      let assignment := assignment.insert form.super.studentName { submission with grade := form.grade }
       set { st with assignments := st.assignments.insert form.super.assignmentName assignment }
       return { status := HttpStatus.Ok, body := "Grade successfully set" }
   -- END
@@ -205,7 +206,7 @@ def grade (form: GradeForm) : M Response := do
 /-
 Handler for the `/submit` path.
 1. Use `checkUser` with the `Student` role.
-2. Look for the submission with `studentName` in the assignment with `assignmentName`.
+2. Look for the submission with `username` in the assignment with `assignmentName`.
   - If the assignment doesn't exist, throw `BadRequest` with an error message.
   - If the submission already exists and has a grade, throw `BadRequest` with an error message.
   - Otherwise, insert the submission or update its `code`, update the state and return `Ok` with a

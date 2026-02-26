@@ -481,7 +481,7 @@ partial def Expr.subst (exp : Expr) (name : String) (replacement : Expr) : Expr 
       else
         let vars := freeVariables replacement
         if vars.contains n then
-          let fresh := generateFreshName n vars
+          let fresh := generateFreshName n (vars.append (freeVariables body))
           let b := body.subst n (var fresh) |>.subst name replacement
           lambda fresh b
         else
@@ -500,7 +500,7 @@ partial def Expr.subst (exp : Expr) (name : String) (replacement : Expr) : Expr 
   --       else
   --         let vars := freeVariables r
   --         if vars.contains n then
-  --           let fresh := generateFreshName n vars
+  --           let fresh := generateFreshName n (vars.append (freeVariables (body t r)))
   --           let b := (body n (var fresh)).subst n (var fresh) |>.subst name replacement
   --           lambda fresh b
   --         else
